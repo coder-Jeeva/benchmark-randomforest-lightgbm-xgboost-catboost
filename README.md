@@ -1,6 +1,6 @@
 # Random Forest vs. XGBoost vs. LightGBM vs. CatBoost
 
-A Jupyter Notebook benchmark comparing Random Forest, XGBoost, LightGBM, and CatBoost for a regression task. The project uses the real-world California housing dataset from scikit-learn, tunes hyperparameters with `GridSearchCV`, and compares models using RMSE and R².
+A Jupyter Notebook benchmark comparing Random Forest, XGBoost, LightGBM, and CatBoost for a regression task. The project uses the California housing dataset from scikit-learn, tunes hyperparameters with grid search, and compares test-set performance.
 
 ## Dataset
 
@@ -103,6 +103,6 @@ The grid-search configuration uses:
 
 ## Notes
 
-- The benchmark currently uses the real California housing dataset included with scikit-learn.
+- The benchmark uses the California housing dataset included with scikit-learn.
 - Tree-based models may not require scaling, but `StandardScaler` is included for a consistent comparison pipeline.
 - Hyperparameter results depend on the search grids and should not be treated as a final model benchmark.
