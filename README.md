@@ -1,6 +1,23 @@
-# benchmark-randomforest-lightgbm-xgboost-catboost
+# Random Forest vs. XGBoost vs. LightGBM vs. CatBoost
 
-A unified machine learning pipeline for comparing Random Forest, XGBoost, LightGBM, and CatBoost on a regression task. The notebook generates a synthetic dataset, performs train/test splitting and feature scaling, tunes each model with `GridSearchCV`, and compares the tuned models using RMSE and R² score.
+A Jupyter Notebook benchmark comparing Random Forest, XGBoost, LightGBM, and CatBoost for a regression task. The project uses the real-world California housing dataset from scikit-learn, tunes hyperparameters with `GridSearchCV`, and compares models using RMSE and R².
+
+## Dataset
+
+The notebook loads `fetch_california_housing` from scikit-learn. It contains 20,640 records and 8 numeric features:
+
+- Median income
+- Housing median age
+- Average rooms
+- Average bedrooms
+- Population
+- Average occupancy
+- Latitude
+- Longitude
+
+The target is `MedHouseVal_100k`, the median house value in units of $100,000.
+
+The data is split 80/20 into training and test sets, and `StandardScaler` is applied to both sets.
 
 ## Models Compared
 
@@ -13,27 +30,27 @@ A unified machine learning pipeline for comparing Random Forest, XGBoost, LightG
 
 ## Example Results
 
-The following results were produced on a synthetic dataset with 1,000 samples and 10 features:
+The following results were produced in the current notebook run on the California housing dataset:
 
 | Model | RMSE | R² Score | Best Parameters |
 |---|---:|---:|---|
-| CatBoost | 23.508057 | 0.967229 | `depth=4`, `iterations=100`, `learning_rate=0.1` |
-| LightGBM | 32.761802 | 0.936351 | `learning_rate=0.1`, `max_depth=5`, `n_estimators=100` |
-| XGBoost | 33.759551 | 0.932415 | `learning_rate=0.1`, `max_depth=3`, `n_estimators=100` |
-| Random Forest | 51.701947 | 0.841484 | `max_depth=10`, `n_estimators=100` |
+| CatBoost | 0.538919 | 0.785875 | `depth=6`, `iterations=100`, `learning_rate=0.1` |
+| XGBoost | 0.550271 | 0.776759 | `learning_rate=0.1`, `max_depth=5`, `n_estimators=100` |
+| LightGBM | 0.551422 | 0.775824 | `learning_rate=0.1`, `max_depth=5`, `n_estimators=100` |
+| Random Forest | 0.576420 | 0.755038 | `max_depth=10`, `n_estimators=100` |
 
-> CatBoost achieved the lowest RMSE and the highest R² score in this run. Results may vary with the dataset and hyperparameter grid.
+> CatBoost achieved the lowest test RMSE and the highest R² in this run. Results may vary with package versions and the execution environment.
 
-## Pipeline Architecture
+## Pipeline
 
 ```text
-Dataset (synthetic or CSV)
+California housing dataset
         |
         v
-Train/Test Split + StandardScaler
+Train/test split (80/20) + StandardScaler
         |
         v
-GridSearchCV for each model
+GridSearchCV for each model (3-fold CV)
         |
         +--> Random Forest
         +--> XGBoost
@@ -41,13 +58,10 @@ GridSearchCV for each model
         +--> CatBoost
         |
         v
-Test-set prediction
+Test-set predictions
         |
         v
-RMSE and R² evaluation
-        |
-        v
-Sorted model leaderboard and bar chart
+RMSE and R² leaderboard
 ```
 
 ## Requirements
@@ -60,40 +74,35 @@ Sorted model leaderboard and bar chart
 - LightGBM
 - CatBoost
 - Matplotlib
-- Seaborn
 
-Install the libraries with:
+Install the main libraries with:
 
 ```bash
-pip install numpy pandas scikit-learn xgboost lightgbm catboost matplotlib seaborn
+pip install numpy pandas scikit-learn xgboost lightgbm catboost matplotlib
 ```
 
 ## Usage
 
-1. Open `Untitled25.ipynb` in Google Colab or Jupyter Notebook.
-2. Run the notebook cells sequentially.
-3. The notebook will:
-   - generate a synthetic regression dataset with `make_regression`;
-   - split it into 80% training and 20% testing data;
-   - scale the features with `StandardScaler`;
-   - run 3-fold `GridSearchCV` for each model;
-   - evaluate the best model from each search on the test set;
-   - display a results table and RMSE comparison chart.
+1. Open `compare.py.ipynb` in Google Colab or Jupyter Notebook.
+2. Run the cells sequentially. The notebook installs CatBoost, LightGBM, and XGBoost.
+3. The notebook loads and inspects the California housing dataset.
+4. It splits and scales the data, then runs 3-fold `GridSearchCV` for all four models.
+5. It evaluates the best estimator for each model and sorts the results by RMSE.
 
-The tuning configuration includes:
+The grid-search configuration uses:
 
 - 3-fold cross-validation
-- `neg_mean_squared_error` as the grid-search score
-- `RMSE` and R² as final test-set metrics
+- `neg_mean_squared_error` scoring
+- `RMSE` and R² for final test-set evaluation
+- `n_jobs=-1` for parallel model selection
 
 ## Metrics
 
-- **RMSE (Root Mean Squared Error):** Measures average prediction error in the target variable's original units. Lower is better.
-- **R² Score:** Measures how much target variance is explained by the model. Higher is better.
+- **RMSE (Root Mean Squared Error):** Average prediction error in the target variable's original units. Lower is better.
+- **R² Score:** Proportion of target variance explained by the model. Higher is better.
 
 ## Notes
 
-- The notebook currently uses a synthetic dataset; replace `make_regression` with your own data-loading code to benchmark real-world datasets.
-- Tree-based models generally do not require feature scaling, but scaling is included for a consistent pipeline.
-- Grid search runs with `n_jobs=-1` to use available CPU cores.
-- LightGBM warnings related to feature names can be avoided by passing a pandas DataFrame consistently throughout fitting and prediction.
+- The benchmark currently uses the real California housing dataset included with scikit-learn.
+- Tree-based models may not require scaling, but `StandardScaler` is included for a consistent comparison pipeline.
+- Hyperparameter results depend on the search grids and should not be treated as a final model benchmark.
